@@ -18,47 +18,42 @@ def evaluate_candidate_with_llm(raw_data: CandidateRawData) -> dict:
         raise ValueError("OPENAI_API_KEY is not set in .env file.")
         
     prompt = f"""
-You are an expert admissions committee assistant for inVision U. 
-Evaluate the following candidate based on their raw data. Our goal is to find non-obvious leadership potential and growth trajectory, and flag highly generic or AI-generated 'polished' essays.
+You are an expert admissions committee assistant for inVision U.
+Evaluate the candidate strictly based on their raw data. Find non-obvious leadership and growth trajectory.
 
 Achievements: {raw_data.achievements_count}
 Extracurriculars: {raw_data.extracurricular_count}
 Essay: "{raw_data.written_essay}"
 Interview: "{raw_data.interview_transcript}"
 
-Return ONLY a JSON Object matching this exact structure:
+Return ONLY valid JSON matching EXACTLY this structure:
 {{
-    "hybrid_score": {{
-        "motivation": float (0-10),
-        "leadership": float (0-10),
-        "growth": float (0-10),
-        "initiative": float (0-10),
-        "communication": float (0-10),
-        "authenticity": float (0-10),
-        "total": float (0-10, average of above)
-    }},
-    "evidence": [
-        {{
-            "dimension": "string",
-            "excerpt": "exact quote from text",
-            "reasoning": "string"
-        }}
-    ],
-    "flags": [
-        {{
-            "type": "string",
-            "description": "string"
-        }}
-    ],
-    "shortlist_recommendation": "Shortlist" | "Manual Review" | "Reject"
+  "hybrid_score": {{
+    "motivation": 8.0,
+    "leadership": 8.5,
+    "growth": 9.0,
+    "initiative": 7.5,
+    "communication": 8.0,
+    "authenticity": 9.0,
+    "total": 8.3
+  }},
+  "evidence": [
+    {{
+      "dimension": "Leadership",
+      "excerpt": "I led the team",
+      "reasoning": "Showed active mobilization"
+    }}
+  ],
+  "flags": [],
+  "shortlist_recommendation": "Shortlist"
 }}
 """
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-4o-mini",
         response_format={ "type": "json_object" },
         messages=[
-            {"role": "system", "content": "You are an analytical JSON generating assistant."},
+            {"role": "system", "content": "You are a JSON generating system. Return only valid JSON."},
             {"role": "user", "content": prompt}
         ]
     )

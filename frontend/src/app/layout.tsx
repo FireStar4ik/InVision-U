@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.className} min-h-screen bg-neutral-950 text-neutral-50`}>
         <div className="flex h-screen overflow-hidden">
           {/* Sidebar */}
